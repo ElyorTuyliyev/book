@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kitob Trendlari — Qidirish va Buyurtma</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <div class="logo">
+        <h1>Kitob Trendlari va Buyurtma</h1>
+        <p>Bitiruv malakaviy ish tajriba-sinovi uchun web ko‘rinishdagi prototip</p>
+      </div>
+      <div class="header-actions">
+        <span class="pill accent">Trend algoritm</span>
+        <span class="pill" id="currentDate"></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats">
+      <div class="stat"><strong id="statBooks">0</strong><span class="small">Katalogdagi kitoblar</span></div>
+      <div class="stat"><strong id="statOrders">0</strong><span class="small">Sinov buyurtmalari</span></div>
+      <div class="stat"><strong id="statViews">0</strong><span class="small">Simulyatsiya ko‘rishlar</span></div>
+      <div class="stat"><strong id="statAvg">—</strong><span class="small">Testlardan o‘tish darajasi</span></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-button active" role="tab" data-tab="catalog" aria-selected="true">Katalog va trendlar</button>
+      <button class="tab-button" role="tab" data-tab="orders" aria-selected="false">Buyurtmalar</button>
+      <button class="tab-button" role="tab" data-tab="tests" aria-selected="false">Tajriba-sinov</button>
+      <button class="tab-button" role="tab" data-tab="algorithm" aria-selected="false">Algoritm izohi</button>
+    </nav>
+
+    <section id="catalogTab" class="grid" role="tabpanel">
+      <div class="card">
+        <h2>Kitoblarni qidirish va trend bo‘yicha saralash</h2>
+        <p class="small" style="margin-bottom:18px">Janr, til va trend skori bo‘yicha filtrlash mumkin.</p>
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="Kitob nomi, muallif yoki janr..." aria-label="Qidiruv" />
+          <select id="genreFilter" aria-label="Janr filtri">
+            <option value="all">Barcha janrlar</option>
+            <option value="Dasturlash">Dasturlash</option>
+            <option value="Ilmiy-ommabop">Ilmiy-ommabop</option>
+            <option value="Badiiy">Badiiy</option>
+            <option value="Biznes">Biznes</option>
+            <option value="Tarix">Tarix</option>
+          </select>
+          <select id="languageFilter" aria-label="Til filtri">
+            <option value="all">Barcha tillar</option>
+            <option value="uz">O‘zbek</option>
+            <option value="ru">Rus</option>
+            <option value="en">Ingliz</option>
+          </select>
+          <select id="sortFilter" aria-label="Saralash">
+            <option value="trend">Trend bo‘yicha</option>
+            <option value="priceAsc">Narx: arzon</option>
+            <option value="priceDesc">Narx: qimmat</option>
+            <option value="rating">Reyting</option>
+            <option value="new">Yangi nashr</option>
+          </select>
+        </div>
+        <div id="bookList" class="book-list"></div>
+      </div>
+
+      <aside class="card">
+        <div class="side-section">
+          <h2>Savatcha</h2>
+          <div id="cartList"></div>
+          <div class="cart-total">
+            <span>Jami</span>
+            <span id="cartTotal">0 so‘m</span>
+          </div>
+          <button onclick="placeOrder()">Buyurtma berish</button>
+          <button class="secondary" style="margin-top:10px" onclick="clearCart()">Savatchani tozalash</button>
+        </div>
+        <div class="side-section">
+          <h3>Trend TOP-5</h3>
+          <div id="topTrends"></div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="ordersTab" class="card hidden" role="tabpanel">
+      <h2>Sinov buyurtmalari tarixi</h2>
+      <p class="small">Tajriba-sinov jarayonida buyurtma berish funksiyasi ishlayotganini ko‘rsatadi.</p>
+      <div id="ordersList"></div>
+    </section>
+
+    <section id="testsTab" class="card hidden" role="tabpanel">
+      <h2>Tajriba-sinov paneli</h2>
+      <p class="small">Quyidagi testlar BMI 3-bobidagi sinovdan o‘tkazish bo‘limi uchun amaliy natija sifatida ishlatilishi mumkin.</p>
+      <button onclick="runTests()">Sinovlarni ishga tushirish</button>
+      <table>
+        <thead>
+          <tr>
+            <th>Test nomi</th>
+            <th>Mezon</th>
+            <th>Natija</th>
+            <th>Holat</th>
+          </tr>
+        </thead>
+        <tbody id="testResults">
+          <tr><td colspan="4" class="small" style="text-align:center;padding:24px">Sinovlarni ishga tushiring</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="algorithmTab" class="card hidden" role="tabpanel">
+      <h2>Trend hisoblash algoritmi</h2>
+      <p class="small">
+        Har bir kitob uchun trend skori quyidagi omillar asosida hisoblanadi: ko‘rishlar, buyurtmalar, reyting, izohlar va sevimlilar.
+      </p>
+      <table>
+        <thead><tr><th>Omil</th><th>Og‘irlik</th><th>Izoh</th></tr></thead>
+        <tbody>
+          <tr><td>Ko‘rishlar</td><td>0.30</td><td>Foydalanuvchi qiziqishini bildiradi</td></tr>
+          <tr><td>Buyurtmalar</td><td>0.35</td><td>Real xarid qilish niyatining eng kuchli signali</td></tr>
+          <tr><td>Reyting</td><td>0.15</td><td>Kitob sifati va foydalanuvchi bahosi</td></tr>
+          <tr><td>Izohlar</td><td>0.12</td><td>Faol muhokama darajasi</td></tr>
+          <tr><td>Sevimlilar</td><td>0.08</td><td>Kelajakdagi xarid ehtimoli</td></tr>
+        </tbody>
+      </table>
+      <h3 style="margin-top:20px">Formula</h3>
+      <pre>TrendScore = 0.30·views_norm + 0.35·orders_norm + 0.15·rating_norm + 0.12·reviews_norm + 0.08·favorites_norm</pre>
+      <p class="small">Normalizatsiya Min-Max usuli bilan bajariladi. Natija 0 dan 100 gacha foiz ko‘rinishida chiqariladi.</p>
+    </section>
+  </main>
+
+  <div class="modal" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <h2 id="modalTitle"></h2>
+      <p id="modalBody" class="small"></p>
+      <div class="progress" aria-hidden="true"><span id="modalProgress"></span></div>
+      <div class="btn-row">
+        <button onclick="closeModal()">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
